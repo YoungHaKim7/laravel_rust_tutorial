@@ -1,5 +1,24 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+### Root Cause
+Homebrew PostgreSQL initializes the cluster with your macOS user role (`gy`) instead of `postgres`, and without the `laravel` database. Both [.env](file:///Users/gy/my_projects/Rust_lang/laravel_rust_tutorial/laravel_rust_tutorial/hello_laravel/.env#L16-L17) and [src/config/database.rs](file:///Users/gy/my_projects/Rust_lang/laravel_rust_tutorial/laravel_rust_tutorial/hello_laravel/src/config/database.rs#L9-L12) connect using `postgres://postgres@127.0.0.1/laravel`, causing the `role "postgres" does not exist` error on both the HTTP server and queue worker.
+
+### What Was Fixed
+1. Created the `postgres` superuser role and `laravel` database in local PostgreSQL:
+   ```sql
+   CREATE ROLE postgres WITH SUPERUSER LOGIN;
+   CREATE DATABASE laravel OWNER postgres;
+   ```
+2. Ran the 4 pending database migrations (`users`, `sessions`, `cache`, `jobs`) via `migrate`.
+
+### Verification
+- `cargo test`: passed ([tests/api.rs](file:///Users/gy/my_projects/Rust_lang/laravel_rust_tutorial/laravel_rust_tutorial/hello_laravel/tests/api.rs) and [tests/welcome.rs](file:///Users/gy/my_projects/Rust_lang/laravel_rust_tutorial/laravel_rust_tutorial/hello_laravel/tests/welcome.rs))
+- `cargo clippy --all-targets`: passed with no warnings
+- `npm run types:check && npm run build`: passed
+- `queue:work --stop-when-empty`: connected cleanly to `database:default` with no errors
+
+You can now run `laravel dev` cleanly.
+
 ```bash
 ==> Caveats
 ==> postgresql@18
