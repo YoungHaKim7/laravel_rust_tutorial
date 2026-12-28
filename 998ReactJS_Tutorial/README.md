@@ -8,9 +8,10 @@ npm init -y
 ```
 
 # react(vite프로젝트 생성하기)
+- 33분53초에 나옴
 
 ```bash
-npx 
+npx -y create-vite@latest . --template react --overwrite --no-interative
 ```
 
 # React] React가 무엇일까?
