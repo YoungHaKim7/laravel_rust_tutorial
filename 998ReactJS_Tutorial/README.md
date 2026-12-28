@@ -14,6 +14,9 @@ npm init -y
 npx -y create-vite@latest . --template react --overwrite --no-interative
 ```
 
+- 다른 방법
+  - [React] React + Vite + TypeScript 프로젝트 생성하기 | seojegyeong 2025. 9. 9. 14:47](https://seojegyeong.tistory.com/m/3)
+
 # React] React가 무엇일까?
 seojegyeong
 2025.9.8.   19:18
